@@ -106,7 +106,7 @@ body {
   padding: 40px clamp(24px, 4vw, 56px) 72px;
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 72px;
 }
 
 .splash-screen {
@@ -184,8 +184,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding: 12px 0 4px;
+  gap: 22px;
+  padding: 12px 0 8px;
   text-align: center;
 }
 
@@ -203,7 +203,7 @@ body {
   font-size: clamp(34px, 4vw, 60px);
   line-height: 0.98;
   letter-spacing: 0.04em;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   color: var(--text);
 }
 
@@ -227,13 +227,20 @@ body {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 18px 18px 20px;
+  padding: 18px 16px 18px;
   text-align: center;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.hero-stat:hover {
+  transform: translateY(-2px);
+  border-color: rgba(6, 27, 176, 0.24);
+  box-shadow: 0 10px 26px rgba(21, 21, 21, 0.06);
 }
 
 .hero-stat span {
   display: block;
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 800;
   color: var(--blue);
   line-height: 1.1;
@@ -241,7 +248,7 @@ body {
 
 .hero-stat small {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 14px;
   color: var(--muted);
   letter-spacing: 0.16em;
@@ -261,8 +268,13 @@ body {
   background: transparent;
   color: var(--text);
   border-top: 1px solid var(--line);
-  padding: 30px 0 0;
+  padding: 24px 0 0;
   box-shadow: none;
+  transition: transform 0.16s ease;
+}
+
+.card:hover {
+  transform: translateY(-1px);
 }
 
 .section-title {
@@ -275,7 +287,7 @@ body {
   line-height: 1.1;
   letter-spacing: 0.04em;
   color: var(--text);
-  margin-bottom: 24px;
+  margin-bottom: 26px;
   text-align: center;
 }
 
@@ -297,14 +309,14 @@ body {
 .algo-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 14px;
 }
 
 .algo-btn {
   background: var(--surface);
   border: 1px solid rgba(6, 27, 176, 0.12);
   border-radius: 22px;
-  padding: 22px 20px;
+  padding: 18px 18px;
   cursor: pointer;
   text-align: center;
   color: var(--text);
@@ -325,16 +337,17 @@ body {
 .algo-btn.active {
   background: linear-gradient(180deg, rgba(6, 27, 176, 0.04), rgba(255, 255, 255, 0.98));
   border-color: rgba(6, 27, 176, 0.3);
+  box-shadow: 0 12px 24px rgba(21, 21, 21, 0.06);
 }
 
 .algo-icon {
-  font-size: 24px;
+  font-size: 22px;
   color: var(--blue);
   min-height: 28px;
 }
 
 .algo-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -363,7 +376,7 @@ body {
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px 24px;
+  gap: 16px 18px;
   margin-bottom: 18px;
 }
 
@@ -384,7 +397,7 @@ input[type="number"] {
   border: 1px solid rgba(6, 27, 176, 0.12);
   border-radius: 14px;
   color: var(--text);
-  padding: 12px 14px;
+  padding: 11px 13px;
   font-size: 16px;
   font-family: var(--body-font);
   outline: none;
@@ -407,9 +420,15 @@ input:focus {
   background: var(--surface);
   border: 1px solid rgba(6, 27, 176, 0.12);
   border-radius: 16px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   margin-bottom: 18px;
   text-align: center;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.form-summary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.04);
 }
 
 .summary-icon,
@@ -453,10 +472,10 @@ input:focus {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 18px 20px;
+  padding: 14px 16px;
   border-radius: 20px;
   border: 1px solid;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
   background: var(--surface);
 }
 
@@ -481,7 +500,7 @@ input:focus {
 }
 
 .verdict-status {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--text);
@@ -498,7 +517,7 @@ input:focus {
   text-align: center;
   border: 1px solid;
   border-radius: 16px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   flex-shrink: 0;
   min-width: 128px;
   background: var(--surface);
@@ -535,9 +554,15 @@ input:focus {
   background: var(--surface);
   border: 1px solid rgba(6, 27, 176, 0.12);
   border-radius: 20px;
-  padding: 16px 18px;
+  padding: 14px 16px;
   position: relative;
   overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.prob-box:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.04);
 }
 
 .prob-pct {
@@ -586,7 +611,7 @@ input:focus {
   font-size: 14px;
   letter-spacing: 0.14em;
   color: var(--muted);
-  margin-bottom: 14px;
+  margin-bottom: 18px;
   text-transform: uppercase;
   text-align: center;
 }
@@ -596,7 +621,7 @@ input:focus {
   grid-template-columns: 84px 1fr 56px 92px;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 16px;
   margin-bottom: 8px;
 }
@@ -656,10 +681,16 @@ input:focus {
   background: var(--surface);
   border: 1px solid rgba(6, 27, 176, 0.12);
   border-radius: 16px;
-  padding: 14px 16px;
-  margin-top: 18px;
+  padding: 12px 14px;
+  margin-top: 14px;
   line-height: 1.7;
   text-align: center;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.insight:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.04);
 }
 
 .eval-meta {
@@ -674,7 +705,7 @@ input:focus {
   justify-content: center;
   gap: 10px;
   border-bottom: 1px solid rgba(6, 27, 176, 0.12);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .tab {
@@ -694,6 +725,7 @@ input:focus {
   transition: color 0.15s, border-color 0.15s;
   text-transform: uppercase;
   font-weight: 600;
+  border-radius: 999px 999px 0 0;
 }
 
 .tab:hover {
@@ -712,15 +744,22 @@ input:focus {
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
 .metric-card {
   background: var(--surface);
   border: 1px solid rgba(6, 27, 176, 0.12);
   border-radius: 18px;
-  padding: 18px 16px;
+  padding: 14px 14px;
   text-align: center;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(6, 27, 176, 0.2);
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.04);
 }
 
 .metric-highlight {
@@ -753,14 +792,20 @@ input:focus {
 .cm-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 
 .cm-cell {
   border: 1px solid;
   border-radius: 18px;
-  padding: 16px;
+  padding: 14px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cm-cell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.04);
 }
 
 .cm-num {
@@ -842,6 +887,12 @@ input:focus {
   border-radius: 16px;
   padding: 14px 16px;
   line-height: 1.7;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.fi-note:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.04);
 }
 
 @keyframes pulseDots {
