@@ -1,10 +1,37 @@
 // App.jsx — Titanic Survival Predictor
-// All UI components live here, clearly sectioned.
-// Data & ML logic is in data.js. Styles in App.css.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { MODELS, FEATURE_IMPORTANCE, DATASET, predict } from "./data";
 import "./App.css";
+
+function SplashScreen() {
+  const [phase, setPhase] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setPhase(value => (value + 1) % 2);
+    }, 900);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <section className="splash-screen" aria-label="Loading Titanic Survival Predictor">
+      <div className="splash-stage">
+        <div className="splash-float">
+          {phase === 0 ? (
+            <i className="fa-solid fa-ship splash-icon" aria-hidden="true" />
+          ) : (
+            <div className="splash-title" style={{ color: "#061bb0" }}>TITANIC SURVIVAL PREDICTOR</div>
+          )}
+        </div>
+        <div className="splash-bar" aria-hidden="true">
+          <span className="splash-fill" />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function AlgorithmSelector({ selected, onSelect }) {
   return (
@@ -14,13 +41,13 @@ function AlgorithmSelector({ selected, onSelect }) {
         I · SELECT ALGORITHM
       </h2>
       <div className="algo-grid">
-        {Object.entries(MODELS).map(([key, m]) => (
+        {Object.entries(MODELS).map(([key, model]) => (
           <button key={key} className={`algo-btn ${selected === key ? "active" : ""}`} onClick={() => onSelect(key)}>
-            <span className="algo-icon"><i className={m.icon} aria-hidden="true" /></span>
-            <strong className="algo-name">{m.label}</strong>
-            <span className="algo-stats">Accuracy {(m.accuracy * 100).toFixed(1)}% · AUC {m.auc.toFixed(3)}</span>
-            <p className="algo-desc">{m.desc}</p>
-            <span className="algo-params">{m.params}</span>
+            <span className="algo-icon"><i className={model.icon} aria-hidden="true" /></span>
+            <strong className="algo-name">{model.label}</strong>
+            <span className="algo-stats">Accuracy {(model.accuracy * 100).toFixed(1)}% · AUC {model.auc.toFixed(3)}</span>
+            <p className="algo-desc">{model.desc}</p>
+            <span className="algo-params">{model.params}</span>
           </button>
         ))}
       </div>
@@ -28,24 +55,12 @@ function AlgorithmSelector({ selected, onSelect }) {
   );
 }
 
-function Hero({ splashDone }) {
+function Hero() {
   return (
-    <section className={`hero ${splashDone ? "hero-ready" : "hero-splash"}`}>
+    <section className="hero">
       <div className="hero-kicker">Titanic survival analytics</div>
       <div className="hero-title">TITANIC SURVIVAL PREDICTOR</div>
-      <div className="hero-loader" aria-live="polite">
-        {splashDone ? (
-          <span>READY</span>
-        ) : (
-          <>
-            <span className="hero-dots"><span>.</span><span>.</span><span>.</span></span>
-            <span>LOADING</span>
-          </>
-        )}
-      </div>
-      <div className="hero-copy">
-        KNN · Logistic Regression · Random Forest
-      </div>
+      <div className="hero-copy">KNN · Logistic Regression · Random Forest</div>
       <div className="hero-stats">
         <div className="hero-stat">
           <span>{DATASET.total}</span>
@@ -60,7 +75,6 @@ function Hero({ splashDone }) {
           <small>MODELS</small>
         </div>
       </div>
-      {!splashDone && <div className="hero-splash-note">Please wait while the dashboard loads</div>}
     </section>
   );
 }
@@ -69,7 +83,7 @@ const DEFAULTS = { pclass: "1", sex: "female", age: "28", sibsp: "0", parch: "0"
 
 function PassengerForm({ onPredict, loading }) {
   const [form, setForm] = useState(DEFAULTS);
-  const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+  const set = key => event => setForm(current => ({ ...current, [key]: event.target.value }));
   const familySize = +form.sibsp + +form.parch + 1;
 
   return (
@@ -154,7 +168,7 @@ const CONF_COLORS = {
 function PredictionResult({ result, modelKey }) {
   if (!result) return null;
   const { survived, survivalProb, confidence, confidenceRate, allProbs } = result;
-  const cc = CONF_COLORS[confidence] || "#60a5fa";
+  const color = CONF_COLORS[confidence] || "#60a5fa";
 
   return (
     <section className="card result-card">
@@ -171,7 +185,7 @@ function PredictionResult({ result, modelKey }) {
           <div className="verdict-status">{survived ? "SURVIVED" : "DID NOT SURVIVE"}</div>
           <div className="verdict-model">via {MODELS[modelKey].label}</div>
         </div>
-        <div className="verdict-conf" style={{ borderColor: cc, color: cc }}>
+        <div className="verdict-conf" style={{ borderColor: color, color }}>
           <div className="conf-label">Confidence</div>
           <div className="conf-value">{confidence}</div>
           <div className="conf-rate">{(confidenceRate * 100).toFixed(1)}%</div>
@@ -223,13 +237,13 @@ function PredictionResult({ result, modelKey }) {
 
 function ModelEvaluation({ modelKey }) {
   const [tab, setTab] = useState("metrics");
-  const m = MODELS[modelKey];
+  const model = MODELS[modelKey];
 
   return (
     <section className="card">
       <h2 className="section-title">
         <i className="fa-solid fa-chart-column title-icon" aria-hidden="true" />
-         MODEL EVALUATION — {m.label}
+        IV · MODEL EVALUATION — {model.label}
       </h2>
       <div className="eval-meta">
         Test: {DATASET.test} passengers · Train: {DATASET.train} · Total: {DATASET.total}
@@ -241,10 +255,7 @@ function ModelEvaluation({ modelKey }) {
           ["matrix", "Confusion Matrix"],
         ].map(([key, label]) => (
           <button key={key} className={`tab ${tab === key ? "tab-active" : ""}`} onClick={() => setTab(key)}>
-            <i
-              className={`fa-solid ${key === "metrics" ? "fa-chart-simple" : "fa-table-cells-large"} tab-icon`}
-              aria-hidden="true"
-            />
+            <i className={`fa-solid ${key === "metrics" ? "fa-chart-simple" : "fa-table-cells-large"} tab-icon`} aria-hidden="true" />
             {label}
           </button>
         ))}
@@ -253,15 +264,15 @@ function ModelEvaluation({ modelKey }) {
       {tab === "metrics" && (
         <div className="metrics-grid">
           {[
-            ["Accuracy", m.accuracy, "Overall correct predictions"],
-            ["Precision", m.precision, "Of predicted survivors, % correct"],
-            ["Recall", m.recall, "Of actual survivors, % found"],
-            ["F1 Score", m.f1, "Harmonic mean of precision & recall"],
-          ].map(([label, val, desc]) => (
+            ["Accuracy", model.accuracy, "Overall correct predictions"],
+            ["Precision", model.precision, "Of predicted survivors, % correct"],
+            ["Recall", model.recall, "Of actual survivors, % found"],
+            ["F1 Score", model.f1, "Harmonic mean of precision & recall"],
+          ].map(([label, value, description]) => (
             <div key={label} className={`metric-card ${label === "Accuracy" ? "metric-highlight" : ""}`}>
-              <div className="metric-val">{(val * 100).toFixed(1)}%</div>
+              <div className="metric-val">{(value * 100).toFixed(1)}%</div>
               <div className="metric-label">{label}</div>
-              <div className="metric-desc">{desc}</div>
+              <div className="metric-desc">{description}</div>
             </div>
           ))}
         </div>
@@ -271,10 +282,10 @@ function ModelEvaluation({ modelKey }) {
         <div>
           <div className="cm-grid">
             {[
-              { val: m.cm[1][1], label: "True Positive", sub: "Correctly predicted survived", c: "#061bb0", bg: "#ffffff" },
-              { val: m.cm[0][1], label: "False Positive", sub: "Predicted survived, actually died", c: "#1237ff", bg: "#f8f8f9" },
-              { val: m.cm[1][0], label: "False Negative", sub: "Predicted died, actually survived", c: "#3b82f6", bg: "#ffffff" },
-              { val: m.cm[0][0], label: "True Negative", sub: "Correctly predicted died", c: "#1d4ed8", bg: "#f8f8f9" },
+              { val: model.cm[1][1], label: "True Positive", sub: "Correctly predicted survived", c: "#061bb0", bg: "#ffffff" },
+              { val: model.cm[0][1], label: "False Positive", sub: "Predicted survived, actually died", c: "#1237ff", bg: "#f8f8f9" },
+              { val: model.cm[1][0], label: "False Negative", sub: "Predicted died, actually survived", c: "#3b82f6", bg: "#ffffff" },
+              { val: model.cm[0][0], label: "True Negative", sub: "Correctly predicted died", c: "#1d4ed8", bg: "#f8f8f9" },
             ].map(cell => (
               <div key={cell.label} className="cm-cell" style={{ background: cell.bg, borderColor: cell.c }}>
                 <div className="cm-num" style={{ color: cell.c }}>{cell.val}</div>
@@ -284,8 +295,8 @@ function ModelEvaluation({ modelKey }) {
             ))}
           </div>
           <div className="cm-footer">
-            Predicted Survived: {m.cm[1][1] + m.cm[0][1]} &nbsp;·&nbsp; Predicted Died: {m.cm[1][0] + m.cm[0][0]} &nbsp;·&nbsp;
-            Actual Survivors: {m.cm[1][1] + m.cm[1][0]} &nbsp;·&nbsp; Actual Deaths: {m.cm[0][0] + m.cm[0][1]}
+            Predicted Survived: {model.cm[1][1] + model.cm[0][1]} &nbsp;·&nbsp; Predicted Died: {model.cm[1][0] + model.cm[0][0]} &nbsp;·&nbsp;
+            Actual Survivors: {model.cm[1][1] + model.cm[1][0]} &nbsp;·&nbsp; Actual Deaths: {model.cm[0][0] + model.cm[0][1]}
           </div>
         </div>
       )}
@@ -300,23 +311,23 @@ function FeatureImportance() {
     <section className="card">
       <h2 className="section-title">
         <i className="fa-solid fa-ranking-star title-icon" aria-hidden="true" />
-        IV · FEATURE IMPORTANCE <span className="hint">— Random Forest</span>
+        V · FEATURE IMPORTANCE <span className="hint">— Random Forest</span>
       </h2>
       <div className="fi-list">
-        {FEATURE_IMPORTANCE.map((f, i) => (
-          <div key={f.name} className="fi-row">
-            <span className="fi-name">{f.name}</span>
+        {FEATURE_IMPORTANCE.map((feature, index) => (
+          <div key={feature.name} className="fi-row">
+            <span className="fi-name">{feature.name}</span>
             <div className="fi-track">
               <div
                 className="fi-bar"
                 style={{
-                  width: `${(f.value / max) * 100}%`,
-                  background: i === 0 ? "#93c5fd" : `rgba(96,165,250,${0.35 + f.value * 3.5})`,
+                  width: `${(feature.value / max) * 100}%`,
+                  background: index === 0 ? "#93c5fd" : `rgba(96,165,250,${0.35 + feature.value * 3.5})`,
                 }}
               />
             </div>
-            <span className="fi-pct">{(f.value * 100).toFixed(1)}%</span>
-            <span className="fi-desc">{f.desc}</span>
+            <span className="fi-pct">{(feature.value * 100).toFixed(1)}%</span>
+            <span className="fi-desc">{feature.desc}</span>
           </div>
         ))}
       </div>
@@ -333,8 +344,12 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [lastForm, setLastForm] = useState(null);
-  const [splashDone, setSplashDone] = useState(false);
-  const mainRef = useRef(null);
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowSplash(false), 3200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   function handlePredict(form) {
     setLastForm(form);
@@ -342,7 +357,6 @@ export default function App() {
     setTimeout(() => {
       setResult(predict(form, model));
       setLoading(false);
-      document.getElementById("result-anchor")?.scrollIntoView({ behavior: "smooth" });
     }, 500);
   }
 
@@ -352,19 +366,12 @@ export default function App() {
     }
   }, [model]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setSplashDone(true);
-      mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 1800);
-
-    return () => window.clearTimeout(timer);
-  }, []);
+  if (showSplash) return <SplashScreen />;
 
   return (
     <div className="app">
-      <main className="app-main" ref={mainRef}>
-        <Hero splashDone={splashDone} />
+      <main className="app-main">
+        <Hero />
         <AlgorithmSelector selected={model} onSelect={setModel} />
         <PassengerForm onPredict={handlePredict} loading={loading} />
         <div id="result-anchor" />
